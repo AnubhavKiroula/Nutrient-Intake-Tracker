@@ -1,0 +1,7 @@
+# Allowlist: nothing enters the build context unless it is named here, so a
+# local .env, the virtualenv or test data can never end up in an image.
+*
+!pyproject.toml
+!uv.lock
+!app/
+**/__pycache__/
