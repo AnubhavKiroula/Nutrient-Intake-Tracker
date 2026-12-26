@@ -258,7 +258,7 @@ export default function MealLoggerPage() {
 
               <div className="space-y-1">
                 <Label htmlFor="edit-quantity">
-                  Quantity ({editEntry.food.serving_size} {editEntry.food.serving_unit} base)
+                  Servings ({editEntry.food.serving_size} {editEntry.food.serving_unit} each)
                 </Label>
                 <Input
                   id="edit-quantity"
