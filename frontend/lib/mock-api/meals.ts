@@ -28,10 +28,14 @@ function scaleNutrition(perServing: NutritionInfo, servings: number): NutritionI
 // Keep an in-memory store that persists across queries in the same session
 let localMeals: MealEntry[] = [...MOCK_MEALS]
 
+/** Current contents of the mock meal store for one day (shared with the daily summary). */
+export function getStoredMeals(date: string): MealEntry[] {
+  return localMeals.filter((meal) => meal.date === date)
+}
+
 export async function mockGetMeals(date: string): Promise<ApiResponse<MealEntry[]>> {
   await simulateDelay(MOCK_DELAY_MS.normal)
-  const filtered = localMeals.filter((meal) => meal.date === date)
-  return { success: true, data: filtered, error: null }
+  return { success: true, data: getStoredMeals(date), error: null }
 }
 
 export async function mockAddMeal(

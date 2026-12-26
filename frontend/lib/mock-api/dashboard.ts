@@ -4,17 +4,39 @@
 
 import { simulateDelay, calculatePercentage, toISODate } from '@/lib/utils'
 import { MOCK_DELAY_MS } from '@/lib/constants'
-import type { ApiResponse, DailySummary, WaterSummary } from '@/types'
-import { MOCK_MEALS } from './fixtures/meals'
-import { MOCK_NUTRITION_GOALS } from './fixtures/users'
+import type { ApiResponse, DailySummary, WaterEntry, WaterSummary } from '@/types'
+import { getStoredMeals } from './meals'
+import { MOCK_NUTRITION_GOALS, MOCK_USER } from './fixtures/users'
+
+// In-memory water log, seeded with a few entries for today.
+const seedDate = toISODate()
+const waterEntries: WaterEntry[] = [
+  { time: '08:00', amount_ml: 500 },
+  { time: '10:30', amount_ml: 400 },
+  { time: '13:00', amount_ml: 600 },
+  { time: '16:00', amount_ml: 300 },
+].map(({ time, amount_ml }, index) => ({
+  id: `w-${index + 1}`,
+  user_id: MOCK_USER.id,
+  date: seedDate,
+  amount_ml,
+  logged_at: `${seedDate}T${time}:00Z`,
+}))
+
+function getWaterEntries(date: string): WaterEntry[] {
+  return waterEntries.filter((entry) => entry.date === date)
+}
+
+function sumWater(entries: WaterEntry[]): number {
+  return entries.reduce((total, entry) => total + entry.amount_ml, 0)
+}
 
 export async function mockGetDailySummary(date: string): Promise<ApiResponse<DailySummary>> {
   await simulateDelay(MOCK_DELAY_MS.normal)
 
-  const today = toISODate()
-  const meals = date === today ? MOCK_MEALS : []
+  // Read the live meal store, so edits and deletions show up here too
+  const meals = getStoredMeals(date)
 
-  // Calculate totals from meals
   const totals = meals.reduce(
     (acc, meal) => ({
       calories: acc.calories + meal.nutrition.calories,
@@ -28,18 +50,16 @@ export async function mockGetDailySummary(date: string): Promise<ApiResponse<Dai
     { calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0, fiber_g: 0, sugar_g: 0, sodium_mg: 0 }
   )
 
-  const completionPercentage = calculatePercentage(totals.calories, MOCK_NUTRITION_GOALS.calories)
-
   return {
     success: true,
     data: {
       date,
-      user_id: 'user-001',
+      user_id: MOCK_USER.id,
       meals,
       totals,
       goals: MOCK_NUTRITION_GOALS,
-      completion_percentage: completionPercentage,
-      water_intake_ml: 1800, // mock: 1800ml out of 3000ml goal
+      completion_percentage: calculatePercentage(totals.calories, MOCK_NUTRITION_GOALS.calories),
+      water_intake_ml: sumWater(getWaterEntries(date)),
     },
     error: null,
   }
@@ -48,8 +68,8 @@ export async function mockGetDailySummary(date: string): Promise<ApiResponse<Dai
 export async function mockGetWaterSummary(date: string): Promise<ApiResponse<WaterSummary>> {
   await simulateDelay(MOCK_DELAY_MS.fast)
 
-  const today = toISODate()
-  const totalMl = date === today ? 1800 : 2600
+  const entries = getWaterEntries(date)
+  const totalMl = sumWater(entries)
 
   return {
     success: true,
@@ -57,12 +77,7 @@ export async function mockGetWaterSummary(date: string): Promise<ApiResponse<Wat
       date,
       total_ml: totalMl,
       goal_ml: MOCK_NUTRITION_GOALS.water_ml,
-      entries: [
-        { id: 'w-1', user_id: 'user-001', date, amount_ml: 500, logged_at: `${date}T08:00:00Z` },
-        { id: 'w-2', user_id: 'user-001', date, amount_ml: 400, logged_at: `${date}T10:30:00Z` },
-        { id: 'w-3', user_id: 'user-001', date, amount_ml: 600, logged_at: `${date}T13:00:00Z` },
-        { id: 'w-4', user_id: 'user-001', date, amount_ml: 300, logged_at: `${date}T16:00:00Z` },
-      ],
+      entries,
       percentage: calculatePercentage(totalMl, MOCK_NUTRITION_GOALS.water_ml),
     },
     error: null,
@@ -74,9 +89,18 @@ export async function mockAddWater(
   amount_ml: number
 ): Promise<ApiResponse<{ added: boolean; total_ml: number }>> {
   await simulateDelay(MOCK_DELAY_MS.fast)
+
+  waterEntries.push({
+    id: `w-mock-${Date.now()}`,
+    user_id: MOCK_USER.id,
+    date,
+    amount_ml,
+    logged_at: new Date().toISOString(),
+  })
+
   return {
     success: true,
-    data: { added: true, total_ml: 1800 + amount_ml },
+    data: { added: true, total_ml: sumWater(getWaterEntries(date)) },
     error: null,
   }
 }
