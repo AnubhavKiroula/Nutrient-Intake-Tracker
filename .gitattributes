@@ -1,0 +1,13 @@
+# Store and check out text files with LF on every platform, so Prettier
+# (endOfLine: 'lf') and .editorconfig agree with what Git writes to disk.
+* text=auto eol=lf
+
+# Binary assets — never convert line endings
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.woff binary
+*.woff2 binary
