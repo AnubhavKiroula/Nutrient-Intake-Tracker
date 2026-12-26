@@ -37,6 +37,12 @@ def test_json_formatter_emits_one_object_with_extra_fields() -> None:
     assert "\n" not in line
 
 
+def test_json_formatter_drops_uvicorn_colour_codes() -> None:
+    line = JsonFormatter().format(make_record(color_message="\x1b[1mhello\x1b[0m"))
+
+    assert "color_message" not in json.loads(line)
+
+
 def test_json_formatter_includes_the_traceback() -> None:
     try:
         raise ValueError("bad value")

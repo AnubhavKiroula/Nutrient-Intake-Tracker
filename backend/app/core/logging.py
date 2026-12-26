@@ -11,7 +11,13 @@ from typing import Any
 # log line written while handling it can be tied back to that request.
 request_id_var: ContextVar[str | None] = ContextVar("request_id", default=None)
 
-_STANDARD_RECORD_FIELDS = frozenset(logging.makeLogRecord({}).__dict__) | {"message", "asctime"}
+# Attributes every LogRecord has, plus Uvicorn's `color_message` (a copy of the
+# message with terminal colour codes). Everything else on a record came from `extra=`.
+_NON_EXTRA_FIELDS = frozenset(logging.makeLogRecord({}).__dict__) | {
+    "message",
+    "asctime",
+    "color_message",
+}
 
 
 class RequestIdFilter(logging.Filter):
@@ -32,9 +38,7 @@ class JsonFormatter(logging.Formatter):
         }
         # Anything passed through `extra=` (plus request_id from the filter)
         payload.update(
-            (key, value)
-            for key, value in record.__dict__.items()
-            if key not in _STANDARD_RECORD_FIELDS
+            (key, value) for key, value in record.__dict__.items() if key not in _NON_EXTRA_FIELDS
         )
         if record.exc_info:
             payload["exception"] = self.formatException(record.exc_info)
