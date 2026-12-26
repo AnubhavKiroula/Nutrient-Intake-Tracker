@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import health
 from app.core.config import Settings
+from app.core.errors import register_error_handlers
 
 API_TITLE = "NutriTrack AI API"
 API_VERSION = "0.1.0"
@@ -35,6 +36,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
 
+    register_error_handlers(app)
     app.include_router(health.router)
 
     return app
