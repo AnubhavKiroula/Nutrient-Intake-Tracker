@@ -32,6 +32,11 @@ class AppError(Exception):
         self.details = details or {}
 
 
+class ServiceUnavailableError(AppError):
+    status_code = HTTPStatus.SERVICE_UNAVAILABLE
+    code = "SERVICE_UNAVAILABLE"
+
+
 def error_response(
     status_code: int,
     code: str,
