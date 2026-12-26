@@ -65,6 +65,37 @@ export function formatVolume(ml: number): string {
 }
 
 /**
+ * Format a Date as a `YYYY-MM-DD` calendar date in the user's local time zone.
+ * Do not use `toISOString()` for this: it converts to UTC first, so "today"
+ * is wrong for part of every day anywhere outside UTC (until 05:30 in IST).
+ */
+export function toISODate(date: Date = new Date()): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+/**
+ * Parse a `YYYY-MM-DD` calendar date as local midnight.
+ * `new Date('YYYY-MM-DD')` parses as UTC midnight instead, which renders as
+ * the previous day in time zones west of UTC.
+ */
+export function parseISODate(isoDate: string): Date {
+  const [year = NaN, month = NaN, day = NaN] = isoDate.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
+/**
+ * Move a `YYYY-MM-DD` calendar date forward or back by whole days.
+ */
+export function shiftISODate(isoDate: string, days: number): string {
+  const date = parseISODate(isoDate)
+  date.setDate(date.getDate() + days)
+  return toISODate(date)
+}
+
+/**
  * Format a date as a human-readable string.
  */
 export function formatDate(date: Date | string, options?: Intl.DateTimeFormatOptions): string {

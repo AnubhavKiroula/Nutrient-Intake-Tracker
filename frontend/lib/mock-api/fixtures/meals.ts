@@ -3,10 +3,11 @@
 // ============================================================
 
 import type { MealEntry } from '@/types'
+import { shiftISODate, toISODate } from '@/lib/utils'
 import { MOCK_FOODS } from './foods'
 
-const today = new Date().toISOString().split('T')[0] as string
-const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0] as string
+const today = toISODate()
+const yesterday = shiftISODate(today, -1)
 
 export const MOCK_MEALS: MealEntry[] = [
   // Today - Breakfast

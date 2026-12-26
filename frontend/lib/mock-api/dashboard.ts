@@ -2,7 +2,7 @@
 // NutriTrack AI — Mock API: Dashboard
 // ============================================================
 
-import { simulateDelay, calculatePercentage } from '@/lib/utils'
+import { simulateDelay, calculatePercentage, toISODate } from '@/lib/utils'
 import { MOCK_DELAY_MS } from '@/lib/constants'
 import type { ApiResponse, DailySummary, WaterSummary } from '@/types'
 import { MOCK_MEALS } from './fixtures/meals'
@@ -11,7 +11,7 @@ import { MOCK_NUTRITION_GOALS } from './fixtures/users'
 export async function mockGetDailySummary(date: string): Promise<ApiResponse<DailySummary>> {
   await simulateDelay(MOCK_DELAY_MS.normal)
 
-  const today = new Date().toISOString().split('T')[0] as string
+  const today = toISODate()
   const meals = date === today ? MOCK_MEALS : []
 
   // Calculate totals from meals
@@ -48,7 +48,7 @@ export async function mockGetDailySummary(date: string): Promise<ApiResponse<Dai
 export async function mockGetWaterSummary(date: string): Promise<ApiResponse<WaterSummary>> {
   await simulateDelay(MOCK_DELAY_MS.fast)
 
-  const today = new Date().toISOString().split('T')[0] as string
+  const today = toISODate()
   const totalMl = date === today ? 1800 : 2600
 
   return {

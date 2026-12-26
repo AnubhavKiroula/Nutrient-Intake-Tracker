@@ -12,7 +12,7 @@ import {
   ReferenceLine,
 } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { formatCalories, formatNumber } from '@/lib/utils'
+import { formatCalories, formatNumber, parseISODate } from '@/lib/utils'
 import type { DailyCalorieData } from '@/types'
 
 interface CalorieTrendChartProps {
@@ -23,7 +23,7 @@ interface CalorieTrendChartProps {
 
 export function CalorieTrendChart({ data, title, description }: CalorieTrendChartProps) {
   const chartData = data.map((item) => ({
-    dateStr: new Date(item.date).toLocaleDateString('en-US', {
+    dateStr: parseISODate(item.date).toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
     }),

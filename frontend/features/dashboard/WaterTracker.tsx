@@ -4,7 +4,7 @@ import { Droplets, Plus, RefreshCw } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
-import { cn, formatVolume, calculatePercentage } from '@/lib/utils'
+import { cn, formatVolume, calculatePercentage, toISODate } from '@/lib/utils'
 import { toast } from '@/hooks/useToast'
 import { mockAddWater } from '@/lib/mock-api'
 import { useState } from 'react'
@@ -28,7 +28,7 @@ export function WaterTracker({
 }: WaterTrackerProps) {
   const [adding, setAdding] = useState(false)
   const percentage = calculatePercentage(current, goal)
-  const today = new Date().toISOString().split('T')[0] as string
+  const today = toISODate()
 
   async function handleAddWater(amount: number) {
     setAdding(true)

@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { mockGetDailySummary, mockGetWaterSummary } from '@/lib/mock-api'
 import { QUERY_KEYS } from '@/lib/constants'
+import { toISODate } from '@/lib/utils'
 import { PageContainer, PageHeader } from '@/components/layout/page-container'
 import { CalorieCard } from '@/features/dashboard/CalorieCard'
 import { MacroProgress } from '@/features/dashboard/MacroProgress'
@@ -14,9 +15,9 @@ import { MicronutrientProgress } from '@/features/dashboard/MicronutrientProgres
 import { SkeletonCard } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/ui/error-state'
 
-const today = new Date().toISOString().split('T')[0] as string
-
 export default function DashboardPage() {
+  const today = toISODate()
+
   const {
     data: summaryRes,
     isLoading: summaryLoading,

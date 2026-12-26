@@ -11,13 +11,13 @@ import { FileSpreadsheet, FileText, Loader2 } from 'lucide-react'
 import { mockGetReport, mockExportReport } from '@/lib/mock-api/analytics'
 import { ErrorState } from '@/components/ui/error-state'
 import { SkeletonCard } from '@/components/ui/skeleton'
-import { formatCalories, formatGrams, formatNumber } from '@/lib/utils'
+import { formatCalories, formatGrams, formatNumber, toISODate } from '@/lib/utils'
 import { toast } from '@/hooks/useToast'
 
 export default function ReportsPage() {
   const [period, setPeriod] = React.useState('weekly')
   const [exporting, setExporting] = React.useState<'pdf' | 'csv' | null>(null)
-  const today = new Date().toISOString().split('T')[0] as string
+  const today = toISODate()
 
   const {
     data: reportRes,

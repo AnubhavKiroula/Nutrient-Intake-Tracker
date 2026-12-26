@@ -14,7 +14,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { SkeletonChart } from '@/components/ui/skeleton'
 import { mockGetWeeklyAnalytics } from '@/lib/mock-api'
-import { formatNumber } from '@/lib/utils'
+import { formatNumber, parseISODate } from '@/lib/utils'
 
 export function WeeklyTrendChart() {
   const { data: res, isLoading } = useQuery({
@@ -26,7 +26,7 @@ export function WeeklyTrendChart() {
   const goal = res?.data?.daily_calories[0]?.goal ?? 2000
 
   const chartData = data.map((d) => ({
-    day: new Date(d.date).toLocaleDateString('en-US', { weekday: 'short' }),
+    day: parseISODate(d.date).toLocaleDateString('en-US', { weekday: 'short' }),
     calories: d.calories,
     goal: d.goal,
   }))

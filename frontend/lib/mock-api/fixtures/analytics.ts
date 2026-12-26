@@ -10,15 +10,14 @@ import type {
   NutrientDeficiency,
   TopFood,
 } from '@/types'
+import { shiftISODate, toISODate } from '@/lib/utils'
 import { MOCK_FOODS } from './foods'
 
 // ── Weekly (last 7 days) ─────────────────────────────────────
 const WEEKLY_GOAL = 2800
 
 function getDaysAgo(n: number): string {
-  const d = new Date()
-  d.setDate(d.getDate() - n)
-  return d.toISOString().split('T')[0] as string
+  return shiftISODate(toISODate(), -n)
 }
 
 export const MOCK_WEEKLY_CALORIES: DailyCalorieData[] = [
@@ -96,20 +95,14 @@ export const MOCK_WEEKLY_ANALYTICS: WeeklyAnalytics = {
 }
 
 // ── Monthly ──────────────────────────────────────────────────
-function getMonthDaysAgo(n: number): string {
-  const d = new Date()
-  d.setDate(d.getDate() - n)
-  return d.toISOString().split('T')[0] as string
-}
-
 export const MOCK_MONTHLY_CALORIES: DailyCalorieData[] = Array.from({ length: 30 }, (_, i) => ({
-  date: getMonthDaysAgo(29 - i),
+  date: getDaysAgo(29 - i),
   calories: Math.round(2200 + Math.random() * 900),
   goal: WEEKLY_GOAL,
 }))
 
 export const MOCK_MONTHLY_ANALYTICS: MonthlyAnalytics = {
-  month: new Date().toISOString().substring(0, 7),
+  month: toISODate().substring(0, 7),
   daily_calories: MOCK_MONTHLY_CALORIES,
   weekly_averages: [
     { week: 'Week 1', calories: 2540 },
@@ -118,8 +111,8 @@ export const MOCK_MONTHLY_ANALYTICS: MonthlyAnalytics = {
     { week: 'Week 4', calories: 2680 },
   ],
   average_calories: 2637,
-  best_day: { date: getMonthDaysAgo(12), calories: 2780, goal: WEEKLY_GOAL },
-  worst_day: { date: getMonthDaysAgo(22), calories: 2100, goal: WEEKLY_GOAL },
+  best_day: { date: getDaysAgo(12), calories: 2780, goal: WEEKLY_GOAL },
+  worst_day: { date: getDaysAgo(22), calories: 2100, goal: WEEKLY_GOAL },
 }
 
 // ── Macro ratio for donut chart ───────────────────────────────

@@ -22,11 +22,12 @@ import { SkeletonCard } from '@/components/ui/skeleton'
 import { mockGetMeals, mockUpdateMeal, mockDeleteMeal } from '@/lib/mock-api/meals'
 import { ROUTES } from '@/lib/constants'
 import { toast } from '@/hooks/useToast'
+import { parseISODate, shiftISODate, toISODate } from '@/lib/utils'
 import type { MealEntry } from '@/types'
 
 export default function MealLoggerPage() {
   const queryClient = useQueryClient()
-  const [date, setDate] = React.useState<string>(new Date().toISOString().split('T')[0] as string)
+  const [date, setDate] = React.useState<string>(() => toISODate())
 
   // Modals state
   const [deleteId, setDeleteId] = React.useState<string | null>(null)
@@ -81,9 +82,7 @@ export default function MealLoggerPage() {
 
   // Date handlers
   const changeDate = (days: number) => {
-    const d = new Date(date)
-    d.setDate(d.getDate() + days)
-    setDate(d.toISOString().split('T')[0] as string)
+    setDate((current) => shiftISODate(current, days))
   }
 
   // Edit / Delete Triggers
@@ -146,7 +145,7 @@ export default function MealLoggerPage() {
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <span className="min-w-[90px] select-none px-2 text-center text-xs font-semibold text-foreground">
-              {new Date(date).toLocaleDateString('en-US', {
+              {parseISODate(date).toLocaleDateString('en-US', {
                 month: 'short',
                 day: 'numeric',
                 year: 'numeric',
