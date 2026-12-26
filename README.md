@@ -9,8 +9,9 @@
 ```
 nutritrack-ai/
 ├── frontend/          # Next.js 14 App Router (TypeScript, Tailwind, shadcn/ui)
-├── backend/           # FastAPI Python service (Phase 2+)
+├── backend/           # FastAPI service (Python 3.12, SQLAlchemy, PostgreSQL)
 ├── .github/           # CI/CD workflows
+├── compose.yaml       # Local development stack (API + PostgreSQL)
 ├── .gitignore
 ├── .editorconfig
 └── README.md          (you are here)
@@ -24,7 +25,7 @@ nutritrack-ai/
 |-------|-------------|--------|
 | **Phase 0** | Project Planning & Architecture | ✅ Done |
 | **Phase 1** | Frontend Foundation + Complete UI (mock data) | 🚧 In Progress |
-| **Phase 2** | Backend Foundation (FastAPI skeleton) | ⏳ Pending |
+| **Phase 2** | Backend Foundation (FastAPI skeleton) | ✅ Done |
 | **Phase 3** | Database (PostgreSQL + SQLAlchemy + Alembic, Redis) | ⏳ Pending |
 | **Phase 4** | Authentication (JWT, refresh tokens, email verification) | ⏳ Pending |
 | **Phase 5** | API Integration (wire frontend → real backend, replace mock data) | ⏳ Pending |
@@ -47,9 +48,17 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) — the app runs on **mock data only** until Phase 5.
 
-### Backend (Phase 2+)
+### Backend
 
-See [`backend/README.md`](./backend/README.md) for setup instructions when Phase 2 begins.
+Requires Docker.
+
+```bash
+docker compose up --build
+```
+
+The API runs at [http://localhost:8000](http://localhost:8000), with interactive docs at `/docs`.
+See [`backend/README.md`](./backend/README.md) for running it without Docker, the checks to run
+before a pull request, and the code conventions.
 
 ---
 
@@ -79,4 +88,4 @@ main          ← protected, always deployable
 ## 📄 Links
 
 - [Frontend README](./frontend/README.md) — setup, folder structure, mock-api docs
-- [Backend README](./backend/README.md) — Phase 2 ownership stub
+- [Backend README](./backend/README.md) — setup, configuration, conventions
