@@ -135,6 +135,7 @@ class FoodNotFoundError(AppError):
     status_code = 404
     code = "FOOD_NOT_FOUND"
 
+
 raise FoodNotFoundError("Food not found")
 ```
 
