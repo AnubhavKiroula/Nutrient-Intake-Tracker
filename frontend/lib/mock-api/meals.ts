@@ -4,8 +4,26 @@
 
 import { simulateDelay } from '@/lib/utils'
 import { MOCK_DELAY_MS } from '@/lib/constants'
-import type { ApiResponse, MealEntry } from '@/types'
+import type { ApiResponse, MealEntry, NutritionInfo } from '@/types'
 import { MOCK_MEALS } from './fixtures/meals'
+
+/**
+ * Nutrition for `servings` servings of a food, given its per-serving values.
+ * A meal's `quantity` is a serving count (1.5 = one and a half servings),
+ * not a weight, so it multiplies the per-serving values directly.
+ */
+function scaleNutrition(perServing: NutritionInfo, servings: number): NutritionInfo {
+  const toTenth = (value: number) => Math.round(value * servings * 10) / 10
+  return {
+    calories: Math.round(perServing.calories * servings),
+    protein_g: toTenth(perServing.protein_g),
+    carbs_g: toTenth(perServing.carbs_g),
+    fat_g: toTenth(perServing.fat_g),
+    fiber_g: toTenth(perServing.fiber_g),
+    sugar_g: toTenth(perServing.sugar_g),
+    sodium_mg: Math.round(perServing.sodium_mg * servings),
+  }
+}
 
 // Keep an in-memory store that persists across queries in the same session
 let localMeals: MealEntry[] = [...MOCK_MEALS]
@@ -46,21 +64,12 @@ export async function mockUpdateMeal(
   }
 
   const existing = localMeals[index]!
-  const multiplier = quantity / existing.food.serving_size
 
   const updated: MealEntry = {
     ...existing,
     quantity,
     notes,
-    nutrition: {
-      calories: Math.round(existing.food.nutrition.calories * multiplier),
-      protein_g: Math.round(existing.food.nutrition.protein_g * multiplier * 10) / 10,
-      carbs_g: Math.round(existing.food.nutrition.carbs_g * multiplier * 10) / 10,
-      fat_g: Math.round(existing.food.nutrition.fat_g * multiplier * 10) / 10,
-      fiber_g: Math.round((existing.food.nutrition.fiber_g || 0) * multiplier * 10) / 10,
-      sugar_g: Math.round((existing.food.nutrition.sugar_g || 0) * multiplier * 10) / 10,
-      sodium_mg: Math.round((existing.food.nutrition.sodium_mg || 0) * multiplier),
-    },
+    nutrition: scaleNutrition(existing.food.nutrition, quantity),
     updated_at: new Date().toISOString(),
   }
 

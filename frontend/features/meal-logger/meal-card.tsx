@@ -84,7 +84,7 @@ export function MealCard({
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      {entry.quantity} {entry.serving_unit} ·{' '}
+                      {entry.quantity} × {entry.food.serving_size} {entry.food.serving_unit} ·{' '}
                       {formatCalories(entry.nutrition.calories)}
                     </p>
                     {entry.notes && (

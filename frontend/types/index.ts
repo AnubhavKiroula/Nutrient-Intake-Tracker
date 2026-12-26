@@ -128,7 +128,7 @@ export interface MealEntry {
   food: Food
   meal_type: MealType
   date: string // ISO date string YYYY-MM-DD
-  quantity: number
+  quantity: number // number of servings of `food` (1.5 = one and a half), not a weight
   serving_unit: ServingUnit
   notes?: string
   nutrition: NutritionInfo // pre-calculated for this quantity
