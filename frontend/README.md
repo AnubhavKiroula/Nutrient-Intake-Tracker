@@ -42,8 +42,7 @@ frontend/
 │   ├── dashboard/       # Dashboard calorie and macro card widgets
 │   ├── food-search/     # Search input, category chips, details modal
 │   ├── meal-logger/     # breakfast/lunch tabs and meal entry cards
-│   ├── analytics/       # Recharts weekly, monthly, and macro donut charts
-│   └── settings/        # settings tabs and profile toggles
+│   └── analytics/       # Recharts weekly, monthly, and macro donut charts
 ├── hooks/               # Custom hooks (useDebounce, useMediaQuery, useToast)
 ├── lib/                 # Core utilities and data schemas
 │   ├── mock-api/        # In-memory mock API layer + JSON fixtures
@@ -68,7 +67,10 @@ pnpm type-check
 # 3. Check code formatting
 pnpm format:check
 
-# 4. Run Playwright End-to-End smoke tests
+# 4. Run Playwright end-to-end tests
+#    They run against the production build, so build first.
+#    One-time setup: pnpm exec playwright install
+pnpm build
 pnpm test:e2e
 ```
 
@@ -82,9 +84,8 @@ These mock functions return response envelopes that mirror the future FastAPI co
 ```typescript
 // Example from lib/mock-api/meals.ts
 export async function mockGetMeals(date: string): Promise<ApiResponse<MealEntry[]>> {
-  await simulateDelay()
-  const filtered = localMeals.filter((meal) => meal.date === date)
-  return { success: true, data: filtered, error: null }
+  await simulateDelay(MOCK_DELAY_MS.normal)
+  return { success: true, data: getStoredMeals(date), error: null }
 }
 ```
 
