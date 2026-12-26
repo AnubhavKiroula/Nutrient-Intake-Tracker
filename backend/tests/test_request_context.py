@@ -1,8 +1,10 @@
 import logging
 import re
+from collections.abc import Iterator
 
 import pytest
 from fastapi import APIRouter, FastAPI
+from fastapi.responses import StreamingResponse
 from fastapi.testclient import TestClient
 
 from app.core.config import Settings
@@ -31,6 +33,15 @@ async def async_request_id() -> dict[str, str | None]:
 @router.get("/boom")
 def boom() -> None:
     raise RuntimeError("database password is hunter2")
+
+
+@router.get("/broken-stream")
+def broken_stream() -> StreamingResponse:
+    def chunks() -> Iterator[str]:
+        yield "first chunk"
+        raise RuntimeError("stream failed part-way")
+
+    return StreamingResponse(chunks())
 
 
 @pytest.fixture
@@ -141,3 +152,13 @@ def test_health_probes_are_not_logged(client: TestClient, caplog: pytest.LogCapt
     client.get("/health/live")
 
     assert access_log(caplog) == []
+
+
+def test_a_failure_after_the_response_started_is_logged_and_re_raised(
+    client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    # The status line is already sent, so a 500 envelope can no longer replace it.
+    with pytest.raises(RuntimeError, match="stream failed part-way"):
+        client.get("/broken-stream")
+
+    assert any(r.message == "Unhandled exception" for r in caplog.records)
