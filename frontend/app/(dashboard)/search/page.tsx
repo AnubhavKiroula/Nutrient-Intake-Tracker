@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { PageContainer, PageHeader } from '@/components/layout/page-container'
 import { Input } from '@/components/ui/input'
 import { Search, SearchX } from 'lucide-react'
@@ -12,11 +12,14 @@ import { NutritionModal } from '@/features/food-search/nutrition-modal'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { SkeletonRow } from '@/components/ui/skeleton'
-import { mockSearchFoods } from '@/lib/mock-api'
+import { mockAddMeal, mockSearchFoods } from '@/lib/mock-api'
+import { QUERY_KEYS } from '@/lib/constants'
+import { toISODate } from '@/lib/utils'
 import { useDebounce } from '@/hooks/useDebounce'
 import type { Food, MealType, FoodCategory, DietaryPreference, Allergen } from '@/types'
 
 export default function FoodSearchPage() {
+  const queryClient = useQueryClient()
   const [query, setQuery] = React.useState('')
   const debouncedQuery = useDebounce(query, 300)
   const [category, setCategory] = React.useState<FoodCategory>('all')
@@ -52,15 +55,28 @@ export default function FoodSearchPage() {
     setCategory('all')
   }
 
-  // Mock log meal helper (for Phase 1 UI behavior only)
+  // Throws on failure: NutritionModal shows the message in an error toast
   const handleLogMeal = async (
-    _food: Food,
-    _quantity: number,
-    _mealType: MealType,
-    _notes?: string
+    food: Food,
+    quantity: number,
+    mealType: MealType,
+    notes?: string
   ) => {
-    // Simulate API delay
-    await new Promise((resolve) => setTimeout(resolve, 800))
+    const date = toISODate()
+    const res = await mockAddMeal({
+      food_id: food.id,
+      meal_type: mealType,
+      date,
+      quantity,
+      notes: notes?.trim() || undefined,
+    })
+    if (!res.success) {
+      throw new Error(res.error?.message ?? 'Could not log this meal')
+    }
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MEALS(date) }),
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.DASHBOARD }),
+    ])
   }
 
   const handleSelectFood = (food: Food) => {

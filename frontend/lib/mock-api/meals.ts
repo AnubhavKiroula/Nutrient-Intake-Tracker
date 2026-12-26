@@ -4,8 +4,10 @@
 
 import { simulateDelay } from '@/lib/utils'
 import { MOCK_DELAY_MS } from '@/lib/constants'
-import type { ApiResponse, MealEntry, NutritionInfo } from '@/types'
+import type { ApiResponse, LogMealInput, MealEntry, NutritionInfo } from '@/types'
+import { MOCK_FOODS } from './fixtures/foods'
 import { MOCK_MEALS } from './fixtures/meals'
+import { MOCK_USER } from './fixtures/users'
 
 /**
  * Nutrition for `servings` servings of a food, given its per-serving values.
@@ -38,15 +40,31 @@ export async function mockGetMeals(date: string): Promise<ApiResponse<MealEntry[
   return { success: true, data: getStoredMeals(date), error: null }
 }
 
-export async function mockAddMeal(
-  meal: Omit<MealEntry, 'id' | 'created_at' | 'updated_at'>
-): Promise<ApiResponse<MealEntry>> {
+export async function mockAddMeal(input: LogMealInput): Promise<ApiResponse<MealEntry>> {
   await simulateDelay(MOCK_DELAY_MS.normal)
+
+  const food = MOCK_FOODS.find((f) => f.id === input.food_id)
+  if (!food) {
+    return { success: false, data: null, error: { code: 'NOT_FOUND', message: 'Food not found' } }
+  }
+  if (!(input.quantity > 0)) {
+    return {
+      success: false,
+      data: null,
+      error: { code: 'VALIDATION_ERROR', message: 'Quantity must be greater than zero' },
+    }
+  }
+
+  const now = new Date().toISOString()
   const newMeal: MealEntry = {
-    ...meal,
+    ...input,
     id: `meal-mock-${Date.now()}`,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
+    user_id: MOCK_USER.id,
+    food,
+    serving_unit: food.serving_unit,
+    nutrition: scaleNutrition(food.nutrition, input.quantity),
+    created_at: now,
+    updated_at: now,
   }
   localMeals.push(newMeal)
   return { success: true, data: newMeal, error: null }

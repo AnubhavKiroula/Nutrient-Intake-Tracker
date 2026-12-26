@@ -136,6 +136,16 @@ export interface MealEntry {
   updated_at: string
 }
 
+// Request body for logging a meal. The server looks the food up and
+// calculates nutrition, so the client sends only what the user chose.
+export interface LogMealInput {
+  food_id: string
+  meal_type: MealType
+  date: string // ISO date string YYYY-MM-DD
+  quantity: number // number of servings
+  notes?: string
+}
+
 // ── Daily Summary ─────────────────────────────────────────────
 export interface DailySummary {
   date: string
